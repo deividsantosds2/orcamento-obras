@@ -26,12 +26,79 @@ export function configurarIds(fn: () => string) {
 export async function migrar(db: Db, agora = new Date()) {
   await db.execAsync('PRAGMA foreign_keys = ON;');
   const tem = await db.getFirstAsync<{ n: number }>("SELECT count(*) AS n FROM sqlite_master WHERE type='table' AND name='migracao'", []);
-  if (tem && tem.n > 0) return;
+  if (!tem || tem.n === 0) {
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(SCHEMA_V1);
+      await db.runAsync('INSERT INTO migracao (versao, aplicada_em) VALUES (1, ?)', [agoraUTC()]);
+      await db.runAsync("INSERT INTO empresa (id, ano_numeracao) VALUES ('empresa', ?)", [agora.getFullYear()]);
+      await semear(db);
+    });
+  }
+  const v = await db.getFirstAsync<{ v: number }>('SELECT max(versao) AS v FROM migracao', []);
+  for (const m of MIGRACOES) {
+    if ((v?.v ?? 1) >= m.versao) continue;
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(m.sql);
+      await db.runAsync('INSERT INTO migracao (versao, aplicada_em) VALUES (?, ?)', [m.versao, agoraUTC()]);
+    });
+  }
+}
+
+/** Mudanças no banco depois da versão 1. Nunca editar uma que já foi publicada: só acrescentar. */
+const MIGRACOES = [
+  { versao: 2, sql: 'CREATE TABLE IF NOT EXISTS config (chave TEXT PRIMARY KEY, valor TEXT);' },
+];
+
+export async function lerConfig(db: Db, chave: string): Promise<string | null> {
+  return (await db.getFirstAsync<{ valor: string }>('SELECT valor FROM config WHERE chave=?', [chave]))?.valor ?? null;
+}
+export async function gravarConfig(db: Db, chave: string, valor: string) {
+  await db.runAsync('INSERT INTO config (chave, valor) VALUES (?, ?) ON CONFLICT(chave) DO UPDATE SET valor=excluded.valor', [chave, valor]);
+}
+
+// ---------- backup ----------
+
+/** Ordem em que as tabelas são gravadas na restauração (pais antes dos filhos). */
+const TABELAS = ['empresa', 'cliente', 'tipo_servico', 'etapa_padrao', 'insumo', 'funcao_mao_obra', 'servico', 'composicao_item',
+  'orcamento', 'etapa', 'item_orcamento', 'item_insumo', 'modelo', 'loja', 'lembrete', 'config'] as const;
+const VERSAO_BACKUP = 1;
+
+export type Backup = { app: 'orcamento-obras'; formato: number; banco: number; criado_em: string; tabelas: Record<string, Record<string, unknown>[]> };
+
+export async function exportarDados(db: Db): Promise<Backup> {
+  const tabelas: Backup['tabelas'] = {};
+  for (const t of TABELAS) tabelas[t] = await db.getAllAsync<Record<string, unknown>>(`SELECT * FROM ${t}`, []);
+  const v = await db.getFirstAsync<{ v: number }>('SELECT max(versao) AS v FROM migracao', []);
+  return { app: 'orcamento-obras', formato: VERSAO_BACKUP, banco: v?.v ?? 1, criado_em: agoraUTC(), tabelas };
+}
+
+export function resumoBackup(b: Backup) {
+  return { orcamentos: b.tabelas.orcamento?.length ?? 0, clientes: b.tabelas.cliente?.length ?? 0, criado_em: b.criado_em };
+}
+
+export function lerBackup(texto: string): Backup {
+  let b: Backup;
+  try { b = JSON.parse(texto); } catch { throw new Error('Arquivo inválido: não é um backup deste app.'); }
+  if (!b || b.app !== 'orcamento-obras' || typeof b.tabelas !== 'object') throw new Error('Arquivo inválido: não é um backup deste app.');
+  if (b.formato > VERSAO_BACKUP) throw new Error('Este backup é de uma versão mais nova do app. Atualize o app e tente de novo.');
+  if (!Array.isArray(b.tabelas.empresa) || b.tabelas.empresa.length !== 1) throw new Error('Backup incompleto: faltam os dados da empresa.');
+  return b;
+}
+
+/** Apaga tudo e grava o conteúdo do backup. Em caso de erro, nada muda. */
+export async function restaurarDados(db: Db, b: Backup) {
   await db.withTransactionAsync(async () => {
-    await db.execAsync(SCHEMA_V1);
-    await db.runAsync('INSERT INTO migracao (versao, aplicada_em) VALUES (1, ?)', [agoraUTC()]);
-    await db.runAsync("INSERT INTO empresa (id, ano_numeracao) VALUES ('empresa', ?)", [agora.getFullYear()]);
-    await semear(db);
+    for (const t of [...TABELAS].reverse()) await db.runAsync(`DELETE FROM ${t}`, []);
+    for (const t of TABELAS) {
+      const linhas = b.tabelas[t] ?? [];
+      if (!linhas.length) continue;
+      const cols = new Set((await db.getAllAsync<{ name: string }>(`PRAGMA table_info(${t})`, [])).map((c) => c.name));
+      for (const l of linhas) {
+        const ks = Object.keys(l).filter((k) => cols.has(k));
+        if (!ks.length) continue;
+        await db.runAsync(`INSERT INTO ${t} (${ks.join(',')}) VALUES (${ks.map(() => '?').join(',')})`, ks.map((k) => l[k] as Param));
+      }
+    }
   });
 }
 

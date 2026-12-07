@@ -35,7 +35,7 @@ export function numero(n: number, casasMax = 2): string {
   const fator = 10 ** casasMax;
   const r = Math.round(n * fator) / fator;
   const [int, dec] = Math.abs(r).toFixed(casasMax).split('.');
-  const decLimpo = dec.replace(/0+$/, '');
+  const decLimpo = (dec ?? '').replace(/0+$/, '');
   return `${r < 0 ? '-' : ''}${milhar(int)}${decLimpo ? ',' + decLimpo : ''}`;
 }
 

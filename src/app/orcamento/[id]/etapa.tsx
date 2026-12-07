@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useBanco } from '@/lib/banco';
 import { criarEtapa, renomearEtapa } from '../../../lib/repo';
 import { Botao, Campo, Tela } from '../../../components/ui';
 import { erro } from '../../../lib/acoes';
 
 export default function Etapa() {
   const { id, etapa, nome: atual } = useLocalSearchParams<{ id: string; etapa?: string; nome?: string }>();
-  const db = useSQLiteContext();
+  const db = useBanco();
   const router = useRouter();
   const [nome, setNome] = useState(atual ?? '');
   const salvar = async () => {

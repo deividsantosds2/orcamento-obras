@@ -1,16 +1,16 @@
 import { useState } from 'react';
-import { Alert, Text } from 'react-native';
+import { Text } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useBanco } from '@/lib/banco';
 import { ajustarPreco, listarPrecos } from '../../lib/repo';
 import { useDados } from '../../lib/useDados';
 import { lerReaisEmCentavos, numero, reais } from '../../lib/formato';
 import { Botao, Campo, Tela, s } from '../../components/ui';
-import { erro } from '../../lib/acoes';
+import { aviso, erro } from '../../lib/acoes';
 
 export default function EditarPreco() {
   const { aba, id } = useLocalSearchParams<{ aba: 'material' | 'mao_de_obra'; id: string }>();
-  const db = useSQLiteContext();
+  const db = useBanco();
   const router = useRouter();
   const { dados } = useDados(async () => (await listarPrecos(db, aba)).find((p) => p.id === id) ?? null, [db, aba, id]);
   const [texto, setTexto] = useState<string | null>(null);
@@ -19,7 +19,7 @@ export default function EditarPreco() {
   const cent = lerReaisEmCentavos(valor);
 
   const concluir = (n: number) => {
-    if (n > 0) Alert.alert('Preço atualizado', `${n} orçamento(s) em rascunho foram recalculados. Os já enviados não mudam.`);
+    if (n > 0) aviso('Preço atualizado', `${n} orçamento(s) em rascunho foram recalculados. Os já enviados não mudam.`);
     router.back();
   };
   const salvar = () => { if (cent !== null) ajustarPreco(db, aba, id, cent).then(concluir).catch(erro); };

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useBanco } from '@/lib/banco';
 import { listarPrecos } from '../../lib/repo';
 import { useDados } from '../../lib/useDados';
 import { reais } from '../../lib/formato';
@@ -10,7 +10,7 @@ import { Aviso, Busca, Linha, Tela, Vazio, cor, s } from '../../components/ui';
 type Aba = 'material' | 'mao_de_obra';
 
 export default function Precos() {
-  const db = useSQLiteContext();
+  const db = useBanco();
   const router = useRouter();
   const [aba, setAba] = useState<Aba>('material');
   const [busca, setBusca] = useState('');

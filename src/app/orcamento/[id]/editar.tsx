@@ -1,12 +1,12 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useBanco } from '@/lib/banco';
 import { atualizarOrcamento, obterOrcamento } from '../../../lib/repo';
 import { useDados } from '../../../lib/useDados';
 import { FormOrcamento } from '../../../components/FormOrcamento';
 
 export default function Editar() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const db = useSQLiteContext();
+  const db = useBanco();
   const router = useRouter();
   const { dados: o } = useDados(() => obterOrcamento(db, id), [db, id]);
   if (!o) return null;

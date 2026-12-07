@@ -1,4 +1,4 @@
-import { ActionSheetIOS, Alert, Platform } from 'react-native';
+import { ActionSheetIOS, Alert, Platform, Share } from 'react-native';
 
 export type Opcao = { titulo: string; acao: () => void; perigo?: boolean };
 
@@ -23,6 +23,23 @@ export function confirmar(titulo: string, texto: string, acao: string, fn: () =>
   Alert.alert(titulo, texto, [{ text: 'Cancelar', style: 'cancel' }, { text: acao, style: 'destructive', onPress: fn }]);
 }
 
+export function perguntar(titulo: string, texto: string, sim: string, nao = 'Agora não'): Promise<boolean> {
+  return new Promise((ok) => Alert.alert(titulo, texto, [{ text: nao, style: 'cancel', onPress: () => ok(false) }, { text: sim, onPress: () => ok(true) }], { cancelable: false }));
+}
+
+export function aviso(titulo: string, texto: string) {
+  Alert.alert(titulo, texto);
+}
+
 export function erro(e: unknown) {
   Alert.alert('Não foi possível concluir', e instanceof Error ? e.message : String(e));
+}
+
+export async function compartilharTexto(texto: string) {
+  await Share.share({ message: texto });
+}
+
+/** Só existe no navegador; no celular o MenuHost não faz nada. */
+export function assinarMenu(_fn: (m: { titulo: string; opcoes: Opcao[] } | null) => void) {
+  return () => undefined;
 }

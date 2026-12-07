@@ -1,11 +1,11 @@
 import { useRouter } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useBanco } from '@/lib/banco';
 import { criarOrcamento, padroesNovoOrcamento } from '../../lib/repo';
 import { useDados } from '../../lib/useDados';
 import { FormOrcamento } from '../../components/FormOrcamento';
 
 export default function Novo() {
-  const db = useSQLiteContext();
+  const db = useBanco();
   const router = useRouter();
   const { dados } = useDados(() => padroesNovoOrcamento(db), [db]);
   if (!dados) return null;

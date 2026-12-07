@@ -145,3 +145,40 @@ test('vencido, duplicar, lista de compra e busca', async () => {
   await repo.apagarOrcamento(db, id);
   assert.equal(await repo.obterOrcamento(db, id), null);
 });
+
+test('backup: exporta, valida e restaura tudo', async () => {
+  const db = await base();
+  const cli = await repo.salvarCliente(db, { nome: 'Ana' });
+  const id = await repo.criarOrcamento(db, dados({ clienteId: cli, bdiPct: 2000 }), DEZ);
+  const o = (await repo.obterOrcamento(db, id))!;
+  await repo.adicionarItem(db, o.etapas[1].id, 'alv14', 7.5);
+  await repo.ajustarPreco(db, 'material', 'cimento', 4590);
+  const antes = (await repo.obterOrcamento(db, id))!;
+  const texto = JSON.stringify(await repo.exportarDados(db));
+
+  const outro = await base(); // celular novo
+  const b = repo.lerBackup(texto);
+  assert.deepEqual({ o: repo.resumoBackup(b).orcamentos, c: repo.resumoBackup(b).clientes }, { o: 1, c: 1 });
+  await repo.restaurarDados(outro, b);
+  const depois = (await repo.obterOrcamento(outro, id))!;
+  assert.equal(depois.totais.totalCent, antes.totais.totalCent);
+  assert.equal(depois.cliente, 'Ana');
+  assert.equal((await repo.listarPrecos(outro, 'material', 'Cimento'))[0].preco_cent, 4590);
+  // numeração continua sem repetir
+  const novo = await repo.criarOrcamento(outro, dados(), DEZ);
+  assert.equal((await repo.obterOrcamento(outro, novo))!.numero, '2026-0002');
+
+  assert.throws(() => repo.lerBackup('{"x":1}'), /não é um backup/);
+  assert.throws(() => repo.lerBackup('lixo'), /não é um backup/);
+  const ruim = JSON.parse(texto); ruim.tabelas.orcamento[0].status = 'invalido';
+  await assert.rejects(repo.restaurarDados(outro, ruim));
+  assert.equal((await repo.listarOrcamentos(outro)).length, 2); // erro não apagou nada
+});
+
+test('config e migração 2', async () => {
+  const db = await base();
+  assert.equal(await repo.lerConfig(db, 'ultimo_backup'), null);
+  await repo.gravarConfig(db, 'ultimo_backup', 'x');
+  await repo.gravarConfig(db, 'ultimo_backup', 'y');
+  assert.equal(await repo.lerConfig(db, 'ultimo_backup'), 'y');
+});

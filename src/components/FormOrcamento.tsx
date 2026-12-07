@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useBanco } from '@/lib/banco';
 import { listarClientes, listarTipos, salvarCliente, type Cliente, type DadosOrcamento, type Tipo } from '../lib/repo';
 import { data, lerData, lerPercentual, numero } from '../lib/formato';
 import { Botao, Campo, Chips, Interruptor, Secao, Tela, cor, s } from './ui';
@@ -9,7 +9,7 @@ import { erro } from '../lib/acoes';
 export type Inicial = DadosOrcamento & { clienteNome: string; clienteTelefone: string };
 
 export function FormOrcamento({ inicial, novo, onSalvar }: { inicial: Inicial; novo: boolean; onSalvar: (d: DadosOrcamento) => Promise<void> }) {
-  const db = useSQLiteContext();
+  const db = useBanco();
   const [tipos, setTipos] = useState<Tipo[]>([]);
   const [tipo, setTipo] = useState<string | null>(inicial.tipoServicoId);
   const [avulso, setAvulso] = useState(inicial.avulso);

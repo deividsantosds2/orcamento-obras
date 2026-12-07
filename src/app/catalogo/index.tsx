@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useBanco } from '@/lib/banco';
 import { listarServicos, listarTipos, obterEmpresa } from '../../lib/repo';
 import { useDados } from '../../lib/useDados';
 import { reais } from '../../lib/formato';
 import { Busca, Chips, Linha, Tela, Vazio } from '../../components/ui';
 
 export default function Catalogo() {
-  const db = useSQLiteContext();
+  const db = useBanco();
   const router = useRouter();
   const [tipo, setTipo] = useState<string | null>('pedreiro');
   const [busca, setBusca] = useState('');

@@ -1,18 +1,18 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useBanco } from '@/lib/banco';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { apagarEtapa, apagarOrcamento, duplicarOrcamento, moverEtapa, mudarStatus, obterEmpresa, obterOrcamento } from '../../../lib/repo';
 import { useDados } from '../../../lib/useDados';
 import { data, numero, percentual, reais } from '../../../lib/formato';
 import { Aviso, Botao, LinhaTotal, Tela, cor, s, seloStatus } from '../../../components/ui';
-import { confirmar, erro, menu } from '../../../lib/acoes';
+import { confirmar, erro, menu, perguntar } from '../../../lib/acoes';
 import { enviarPdf, verPdf } from '../../../lib/compartilhar';
 
 export default function Orcamento() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const db = useSQLiteContext();
+  const db = useBanco();
   const router = useRouter();
   const [ocupado, setOcupado] = useState<null | 'ver' | 'enviar'>(null);
   const { dados, recarregar } = useDados(async () => ({ o: await obterOrcamento(db, id), e: await obterEmpresa(db) }), [db, id]);
@@ -49,15 +49,20 @@ export default function Orcamento() {
     setOcupado('enviar');
     try {
       await enviarPdf(o, dados.e);
-      if (o.status === 'rascunho') { await mudarStatus(db, id, 'enviado'); recarregar(); }
+      if (o.status === 'rascunho') {
+        const marcar = Platform.OS !== 'web' || (await perguntar('Marcar como enviado?', 'Depois de mandar o PDF ao cliente, marque o orçamento como enviado. Assim os valores dele não mudam se você reajustar preços.', 'Marcar'));
+        if (marcar) { await mudarStatus(db, id, 'enviado'); recarregar(); }
+      }
     } catch (e) { erro(e); } finally { setOcupado(null); }
   };
 
   return (
-    <Tela rodape={<>
+    <Tela rodape={Platform.OS === 'web' ? (
+      <Botao titulo="Gerar PDF" icone="document-text-outline" onPress={enviar} carregando={ocupado === 'enviar'} desabilitado={!temItens} />
+    ) : (<>
       <Botao titulo="Ver PDF" tipo="secundario" icone="document-text-outline" onPress={ver} carregando={ocupado === 'ver'} desabilitado={!temItens} estilo={{ flexGrow: 0, flexBasis: '38%' }} />
       <Botao titulo="Enviar" icone="send" onPress={enviar} carregando={ocupado === 'enviar'} desabilitado={!temItens} />
-    </>}>
+    </>)}>
       <Stack.Screen options={{
         title: `Nº ${o.numero}`,
         headerRight: () => (

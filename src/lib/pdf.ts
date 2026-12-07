@@ -5,7 +5,7 @@ import { data, numero, reais } from './formato';
 const esc = (t: string | null | undefined) =>
   String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-export function htmlOrcamento(o: OrcamentoView, e: Empresa): string {
+export function htmlOrcamento(o: OrcamentoView, e: Empresa, opc: { barra?: boolean } = {}): string {
   const doCliente = o.material_por_conta === 'cliente';
   const contato = [e.telefone, e.email].filter(Boolean).map(esc).join(' · ');
   const etapas = o.etapas.filter((et) => et.itens.length > 0);
@@ -15,6 +15,8 @@ export function htmlOrcamento(o: OrcamentoView, e: Empresa): string {
   `).join('');
   const titulo = o.titulo || o.cliente || 'Orçamento';
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orcamento-${esc(o.numero)}</title>
 <style>
   @page { margin: 18mm 14mm; }
   body { font-family: -apple-system, Helvetica, Arial, sans-serif; color: #111827; font-size: 11pt; margin: 0; }
@@ -39,7 +41,12 @@ export function htmlOrcamento(o: OrcamentoView, e: Empresa): string {
   .bloco b { display: block; font-size: 9.5pt; color: #4B5563; margin-bottom: 2px; }
   .assin { display: flex; gap: 40px; margin-top: 48px; page-break-inside: avoid; }
   .assin div { flex: 1; border-top: 1px solid #111827; padding-top: 4px; text-align: center; font-size: 9.5pt; }
+  .barra { position: sticky; top: 0; background: #1D4ED8; color: #fff; padding: 10px 14px; display: flex; gap: 10px; align-items: center; font-size: 11pt; margin: -8px -8px 12px; }
+  .barra button { font: inherit; font-weight: 600; background: #fff; color: #1D4ED8; border: 0; border-radius: 6px; padding: 10px 14px; cursor: pointer; }
+  @media screen { body { max-width: 820px; margin: 0 auto; padding: 8px; } }
+  @media print { .barra { display: none; } }
 </style></head><body>
+  ${opc.barra ? '<div class="barra"><button onclick="window.print()">Imprimir / salvar PDF</button><span>No iPhone: toque em Compartilhar na tela de impressão para mandar no WhatsApp.</span></div>' : ''}
   <div class="topo">
     <div>
       <div class="empresa">${esc(e.nome) || 'Sua empresa'}</div>

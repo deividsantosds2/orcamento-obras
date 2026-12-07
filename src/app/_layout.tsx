@@ -1,16 +1,20 @@
+import { Platform, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import * as Crypto from 'expo-crypto';
-import { configurarIds, migrar } from '../lib/repo';
+import { configurarIds } from '../lib/repo';
+import { BancoProvider } from '../lib/banco';
+import { MenuHost } from '../components/MenuHost';
 import { cor } from '../components/ui';
 
 configurarIds(() => Crypto.randomUUID());
 
 export default function Layout() {
   return (
-    <SQLiteProvider databaseName="orcamentos.db" onInit={(db) => migrar(db)}>
+    <BancoProvider>
       <StatusBar style="dark" />
+      {/* No computador, o app fica numa coluna central legível. */}
+      <View style={Platform.OS === 'web' ? { flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center', borderLeftWidth: 1, borderRightWidth: 1, borderColor: cor.linha } : { flex: 1 }}>
       <Stack
         screenOptions={{
           headerTintColor: cor.acao, headerTitleStyle: { color: cor.texto }, headerBackButtonDisplayMode: 'minimal',
@@ -31,6 +35,8 @@ export default function Layout() {
         <Stack.Screen name="catalogo/[id]" options={{ title: 'Serviço' }} />
         <Stack.Screen name="empresa" options={{ title: 'Minha empresa' }} />
       </Stack>
-    </SQLiteProvider>
+      </View>
+      <MenuHost />
+    </BancoProvider>
   );
 }

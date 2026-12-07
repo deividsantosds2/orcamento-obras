@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useBanco } from '@/lib/banco';
 import { adicionarItem, alterarItem, apagarItem, linhasDoItem, obterItem, obterOrcamento, obterServico } from '../../../lib/repo';
 import { calcularItem, precoVendaItem } from '../../../lib/calculo';
 import { useDados } from '../../../lib/useDados';
@@ -11,7 +11,7 @@ import { confirmar, erro } from '../../../lib/acoes';
 
 export default function Medida() {
   const { id, etapa, servico, item } = useLocalSearchParams<{ id: string; etapa?: string; servico?: string; item?: string }>();
-  const db = useSQLiteContext();
+  const db = useBanco();
   const router = useRouter();
   const [texto, setTexto] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);

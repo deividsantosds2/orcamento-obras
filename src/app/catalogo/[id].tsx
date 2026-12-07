@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useBanco } from '@/lib/banco';
 import { obterEmpresa, obterServico } from '../../lib/repo';
 import { calcularItem } from '../../lib/calculo';
 import { useDados } from '../../lib/useDados';
@@ -9,7 +9,7 @@ import { Aviso, LinhaTotal, Secao, Tela, cor, s } from '../../components/ui';
 
 export default function Servico() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const db = useSQLiteContext();
+  const db = useBanco();
   const { dados } = useDados(async () => ({ sv: await obterServico(db, id), e: await obterEmpresa(db) }), [db, id]);
   if (!dados?.sv) return null;
   const { sv, e } = dados;

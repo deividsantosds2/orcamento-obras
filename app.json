@@ -24,13 +24,23 @@
       "package": "br.com.orcamentoobras.app"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro",
+      "name": "Orçamento de Obras",
+      "shortName": "Orçamentos",
+      "lang": "pt-BR",
+      "themeColor": "#1D4ED8",
+      "backgroundColor": "#FFFFFF"
     },
     "plugins": [
       "expo-router",
       "expo-sqlite",
       "expo-sharing"
     ],
-    "scheme": "orcamentoobras"
+    "scheme": "orcamentoobras",
+    "experiments": {
+      "baseUrl": "/orcamento-obras"
+    }
   }
 }

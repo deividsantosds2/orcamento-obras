@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useBanco } from '@/lib/banco';
 import { listarServicos, listarTipos, obterOrcamento } from '../../../lib/repo';
 import { useDados } from '../../../lib/useDados';
 import { percentual, reais } from '../../../lib/formato';
@@ -9,7 +9,7 @@ import { Busca, Chips, Linha, Tela, Vazio, s } from '../../../components/ui';
 
 export default function EscolherServico() {
   const { id, etapa } = useLocalSearchParams<{ id: string; etapa: string }>();
-  const db = useSQLiteContext();
+  const db = useBanco();
   const router = useRouter();
   const [busca, setBusca] = useState('');
   const [tipo, setTipo] = useState<string | null | undefined>(undefined);

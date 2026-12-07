@@ -89,6 +89,8 @@ test('números brasileiros', () => {
   assert.equal(reais(5), 'R$ 0,05');
   assert.equal(numero(13.75), '13,75');
   assert.equal(numero(1234.5), '1.234,5');
+  assert.equal(numero(12.4, 0), '12');
+  assert.equal(numero(1250, 0), '1.250');
   assert.equal(percentual(1000), '10%');
   assert.equal(percentual(850), '8,5%');
 });
