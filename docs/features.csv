@@ -1,0 +1,55 @@
+feature,area,priority,original,clone,notes
+Catálogo de serviços por tipo com composição (insumos e horas por função por unidade),catálogo,must,yes,no,13 tipos no original; composição vista na calculadora. Base própria: não copiar a do app
+Escolher serviço numa lista com busca e filtro por tipo e informar a medida,orçamento,must,yes,no,visto: folha 'Qual serviço?'; unidades m² m m³ kg un
+Quantitativo de material e de horas de mão de obra calculado,orçamento,must,yes,no,visto: insumos + horas por função (pedreiro e servente)
+Tabela de preços com abas Material e Mão de obra (R$/h por função),preços,must,yes,no,visto em S07
+Perda de material (%) e BDI (%) por orçamento com padrão editável,orçamento,must,yes,no,visto: perda só no material; BDI = lucro + despesa sobre o custo
+Lista de orçamentos com status,orçamento,must,yes,no,tela 02_orcamentos
+Detalhe do orçamento com etapas e totais (material / mão de obra / seu custo / margem / total),orçamento,must,yes,no,visto em S03
+Cadastro de clientes,clientes,must,yes,no,
+PDF do orçamento com etapas e totais e linhas de assinatura,documentos,must,yes,no,visto: empresa e cliente assinam; nº e validade no topo
+Enviar o PDF pelo WhatsApp,documentos,must,yes,no,share sheet do celular
+Dados ficam guardados sem internet (offline),plataforma,must,yes,no,original guarda tudo no aparelho sem login
+Orçamento dividido em etapas com subtotal e criação de etapa nova,orçamento,must,yes,no,visto em S03
+Material incluso ou por conta do cliente,orçamento,must,yes,no,visto: total vira só mão de obra e o PDF traz a observação
+Criar e editar serviço próprio com composição,catálogo,must,yes,no,visto: '+ Novo serviço' em S18. Essencial para a empreiteira
+Condição de pagamento e observações por orçamento,orçamento,must,yes,no,visto em S08
+Duplicar um orçamento pronto,orçamento,should,yes,no,
+Salvar orçamento como modelo e reaproveitar,orçamento,should,yes,no,
+PDF com o quantitativo item por item,documentos,should,yes,no,
+Lista de material em planilha para cotar no depósito,documentos,should,yes,no,
+Logo e cor da empresa no PDF,documentos,should,yes,no,Premium no original. Na empreiteira é obrigatório
+Aceite do cliente com assinatura na tela,orçamento,should,yes,no,Premium no original
+Reajuste de preço que atualiza os rascunhos,preços,should,yes,no,Premium. Indica que orçamento enviado congela os preços
+Lembrete de orçamento vencendo,orçamento,should,yes,no,validade em si virou linha própria
+Backup e restauração (exportar/importar),plataforma,should,yes,no,original: backup diário local e opcional no Google Drive
+Validade com padrão de 15 dias editável,orçamento,should,yes,no,visto em S04
+Numeração automática AAAA-NNNN,orçamento,should,yes,no,visto no PDF
+Serviço avulso: orçamento sem etapas,orçamento,should,yes,no,visto em S04
+Importar clientes da agenda do celular,clientes,could,yes,no,
+Cotação de material: pedir preço a várias lojas pelo WhatsApp,compras,could,yes,no,
+Resumo do orçamento como imagem,documentos,could,yes,no,para cliente que não abre PDF
+Estilos de PDF (6 no original),documentos,could,yes,no,1 estilo bom basta no início
+Calculadora de material avulsa com lista de compra,ferramentas,should,yes,no,visto em S15: arredonda para a unidade de compra
+Preço de referência que a empresa ajusta,preços,should,yes,no,visto: 'referência — toque pra ajustar'
+Unidade de uso x unidade de compra (saco 50 kg x kg),preços,should,yes,no,visto em S15
+Premissas do serviço em texto,catálogo,should,yes,no,"visto em S15 (espessura, junta, traço, o que não inclui)"
+Diárias de mão de obra além de preço por hora,preços,should,yes,no,visto em S07
+Atalho 'Não sei a medida — calcular',orçamento,should,yes,no,visto em S15
+Relatórios: taxa de fechamento e serviços mais orçados,relatórios,could,yes,no,
+Contrato de serviço em PDF,documentos,could,yes,no,Premium. Fica na fronteira com a parte de obra
+Equipe opcional para estimar o prazo em dias de 8 h,orçamento,could,yes,no,visto em S04 (texto de ajuda)
+Calculadoras de obra por medidas (concreto parede piso tinta),ferramentas,could,yes,no,visto em S19
+Obra criada a partir do orçamento aprovado,obra,could,yes,skip,fora do escopo escolhido (só orçamento)
+Cronograma de obra com previsão de término,obra,could,yes,skip,fora do escopo escolhido
+Medição por etapa,obra,could,yes,skip,fora do escopo escolhido
+Aditivo de serviço em PDF,obra,could,yes,skip,fora do escopo escolhido
+Diário de obra com fotos,obra,could,yes,skip,fora do escopo escolhido
+Termo de entrega e garantia em PDF,obra,could,yes,skip,fora do escopo escolhido
+Cobrança em PDF e recibo de pagamento,financeiro,could,yes,skip,fora do escopo escolhido
+Cobrança por Pix com QR Code,financeiro,could,yes,skip,fora do escopo escolhido
+Controle de recebido e a receber,financeiro,could,yes,skip,fora do escopo escolhido
+Orçado x gasto real e lucro por obra e por ofício,financeiro,could,yes,skip,fora do escopo escolhido (telas 05_07_custos e 07_08_lucro_obras)
+Anúncios e vídeo recompensado para liberar orçamento,monetização,could,yes,skip,uso interno da empreiteira: não há o que monetizar
+Plano Premium e limite de 3 orçamentos por mês,monetização,could,yes,skip,uso interno da empreiteira: não há o que monetizar
+Base de consumo (coeficientes) do catálogo do Obra Certa,catálogo,must,yes,skip,dado próprio do app. Montar com base pública (SINAPI da Caixa) ou com a experiência da empreiteira
